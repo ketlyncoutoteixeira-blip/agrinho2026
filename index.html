@@ -1,0 +1,615 @@
+Aqui está o código atualizado. Modifiquei a estrutura do modelo de plantação (`.crop-model`) e adicionei regras de CSS específicas para que as plantações agora se pareçam visualmente com **ramos de trigo dourados**, curvados na ponta e com pequenos grãos detalhados.
+
+### O que mudou?
+
+* **Visual do Trigo:** O CSS foi reformulado para criar hastes douradas finas com pequenas folhas/grãos nas laterais e uma leve inclinação na ponta, imitando um ramo de trigo real.
+* **Paleta de Cores:** Ajustada para tons de amarelo-ouro (`#f7c04a` e `#e5a928`) para dar a identidade visual de um campo pronto para a colheita.
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrinho: Agro Forte, Futuro Sustentável v2</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #dcedc8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #game-container {
+            text-align: center;
+            position: relative;
+        }
+
+        /* Painel Superior / UI */
+        #ui-panel {
+            display: flex;
+            justify-content: space-between;
+            width: 800px;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .info-box {
+            background: #ffffff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 2px solid #388e3c;
+            flex: 1;
+            text-align: left;
+        }
+
+        .info-box span {
+            float: right;
+            color: #1b5e20;
+        }
+
+        /* Barra de Desempenho Unificada */
+        .performance-container {
+            background: #e0e0e0;
+            border-radius: 6px;
+            height: 12px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .performance-bar {
+            height: 100%;
+            width: 100%;
+            background: #4caf50;
+            transition: width 0.3s, background-color 0.3s;
+        }
+
+        /* Garagem de Seleção de Máquinas */
+        #garage {
+            background: #ffffff;
+            width: 800px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border: 2px solid #388e3c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .garage-title {
+            font-weight: bold;
+            color: #2e7d32;
+            font-size: 0.9rem;
+        }
+
+        .machine-btn {
+            padding: 6px 12px;
+            border: 2px solid #ccc;
+            background: #f5f5f5;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .machine-btn.active {
+            background: #2e7d32;
+            color: white;
+            border-color: #1b5e20;
+        }
+
+        /* Tabuleiro com Estrada Rural Interativa */
+        #game-board {
+            width: 800px;
+            height: 500px;
+            background-color: #a1887f; /* Terra/Chão rural */
+            border: 5px solid #2e7d32;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.25);
+        }
+
+        /* Linhas da Estrada Rural no centro */
+        .road {
+            position: absolute;
+            left: 0;
+            top: 210px;
+            width: 100%;
+            height: 80px;
+            background-color: #8d6e63;
+            border-top: 4px dashed #bcaa10;
+            border-bottom: 4px dashed #bcaa10;
+            z-index: 1;
+        }
+
+        .grass-patch {
+            position: absolute;
+            background-color: #81c784;
+            opacity: 0.7;
+            border-radius: 50%;
+        }
+
+        /* --- MODELOS DE MÁQUINAS REAIS (CSS) --- */
+        #tractor {
+            width: 55px;
+            height: 40px;
+            position: absolute;
+            z-index: 10;
+        }
+
+        /* Cabine comum dos tratores */
+        .cabin {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            width: 20px;
+            height: 20px;
+            background: #e0f7fa;
+            border: 2px solid #37474f;
+            border-radius: 4px;
+        }
+
+        .wheel-back {
+            position: absolute;
+            bottom: -5px;
+            left: 5px;
+            width: 18px;
+            height: 18px;
+            background: #212121;
+            border-radius: 50%;
+            border: 2px dashed #cfd8dc;
+        }
+
+        .wheel-front {
+            position: absolute;
+            bottom: -3px;
+            right: 5px;
+            width: 12px;
+            height: 12px;
+            background: #212121;
+            border-radius: 50%;
+        }
+
+        /* Variações de Cores e Estilos */
+        .tractor-green { background: #2e7d32; border-radius: 6px; }
+        .tractor-red { background: #c62828; border-radius: 6px; }
+        .tractor-yellow { background: #fbc02d; border-radius: 4px; width: 65px !important; } /* Colheitadeira maior */
+
+        /* --- OBJETOS REALISTAS REFORMULADOS --- */
+        .item {
+            position: absolute;
+            z-index: 5;
+        }
+
+        /* Árvore Realista */
+        .tree-model {
+            width: 45px;
+            height: 55px;
+            position: relative;
+        }
+        .tree-trunk {
+            position: absolute;
+            bottom: 0;
+            left: 18px;
+            width: 9px;
+            height: 15px;
+            background: #5d4037;
+            border-radius: 2px;
+        }
+        .tree-leaves {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45px;
+            height: 42px;
+            background: #1b5e20;
+            border-radius: 50%;
+            box-shadow: inset -5px -5px 0 rgba(0,0,0,0.15);
+        }
+
+        /* --- RAMO DE TRIGO REALISTA --- */
+        .crop-model {
+            width: 35px;
+            height: 45px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        
+        /* Haste principal do trigo (curvada no topo) */
+        .wheat-stem {
+            width: 3px;
+            height: 38px;
+            background: #e5a928;
+            border-radius: 2px;
+            position: relative;
+            transform: rotate(-5deg);
+        }
+
+        /* Cabeça do trigo contendo os grãos */
+        .wheat-head {
+            position: absolute;
+            top: 2px;
+            left: -6px;
+            width: 15px;
+            height: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            transform: rotate(10deg);
+        }
+
+        /* Fileiras de grãos dourados */
+        .wheat-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .grain {
+            width: 5px;
+            height: 4px;
+            background: #f7c04a;
+            border-radius: 50% 50% 0 0;
+            transform: rotate(45deg);
+            box-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+        }
+
+        .wheat-row:nth-child(even) .grain {
+            transform: rotate(-45deg);
+            background: #e5a928;
+        }
+
+        /* Pontinha fina do topo do trigo */
+        .wheat-tip {
+            position: absolute;
+            top: -4px;
+            left: 5px;
+            width: 2px;
+            height: 6px;
+            background: #f7c04a;
+            transform: rotate(15deg);
+        }
+
+        /* Tela de Game Over */
+        #game-over-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.98);
+            border: 4px solid #388e3c;
+            padding: 35px;
+            border-radius: 16px;
+            z-index: 100;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            width: 70%;
+        }
+
+        #game-over-screen h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .victory h2 { color: #2e7d32; }
+        .defeat h2 { color: #c62828; }
+
+        #game-over-screen button {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        #game-over-screen button:hover { background: #1b5e20; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="garage">
+            <div class="garage-title">🚜 ESCOLHA SUA MÁQUINA:</div>
+            <button class="machine-btn active" onclick="changeMachine('green', event)">John Deere (Verde)</button>
+            <button class="machine-btn" onclick="changeMachine('red', event)">Case IH (Vermelho)</button>
+            <button class="machine-btn" onclick="changeMachine('yellow', event)">New Holland (Colheitadeira)</button>
+        </div>
+
+        <div id="ui-panel">
+            <div class="info-box">
+                🌾 Produção: <span id="score">0</span> kg
+                <div style="font-size: 0.8rem; margin-top: 4px; color:#666;">Meta: 1500 kg</div>
+            </div>
+            <div class="info-box">
+                🌱 Sustentabilidade: <span id="eco-health">100</span>%
+                <div style="font-size: 0.8rem; margin-top: 4px; color:#666;">Alvo: Não zerar</div>
+            </div>
+            <div class="info-box">
+                📈 Desempenho Geral: <span id="performance-pct">100%</span>
+                <div class="performance-container">
+                    <div id="performance-bar" class="performance-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-board">
+            <div class="road"></div>
+            <div class="grass-patch" style="width: 120px; height: 80px; top: 30px; left: 50px;"></div>
+            <div class="grass-patch" style="width: 160px; height: 100px; top: 340px; left: 500px;"></div>
+            <div class="grass-patch" style="width: 100px; height: 60px; top: 40px; left: 600px;"></div>
+            <div class="grass-patch" style="width: 140px; height: 70px; top: 360px; left: 100px;"></div>
+
+            <div id="tractor" class="tractor-green">
+                <div class="cabin"></div>
+                <div class="wheel-back"></div>
+                <div class="wheel-front"></div>
+            </div>
+        </div>
+
+        <div id="game-over-screen" class="hidden">
+            <h2 id="game-title">Fim de Jogo!</h2>
+            <p id="final-message"></p>
+            <button onclick="restartGame()">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const board = document.getElementById('game-board');
+        const tractor = document.getElementById('tractor');
+        const scoreEl = document.getElementById('score');
+        const ecoHealthEl = document.getElementById('eco-health');
+        const performancePctEl = document.getElementById('performance-pct');
+        const performanceBar = document.getElementById('performance-bar');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const finalMessage = document.getElementById('final-message');
+
+        let tractorX = 370;
+        let tractorY = 230; 
+        const speed = 5; 
+
+        let score = 0;
+        let ecoHealth = 100;
+        let performance = 100;
+        let itemInterval;
+        let isGameOver = false;
+
+        const keysPressed = {};
+
+        function updateTractorPosition() {
+            tractor.style.left = `${tractorX}px`;
+            tractor.style.top = `${tractorY}px`;
+        }
+        updateTractorPosition();
+
+        function changeMachine(type, e) {
+            if (isGameOver) return;
+            
+            tractor.className = '';
+            
+            if (type === 'green') tractor.classList.add('tractor-green');
+            if (type === 'red') tractor.classList.add('tractor-red');
+            if (type === 'yellow') tractor.classList.add('tractor-yellow');
+
+            document.querySelectorAll('.machine-btn').forEach(btn => btn.classList.remove('active'));
+            if(e && e.target) {
+                e.target.classList.add('active');
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault(); 
+            }
+            keysPressed[e.key] = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keysPressed[e.key] = false;
+        });
+
+        function handleMovement() {
+            if (isGameOver) return;
+
+            let moved = false;
+            const tractorWidth = tractor.offsetWidth || 55;
+            const tractorHeight = tractor.offsetHeight || 40;
+
+            if (keysPressed['ArrowUp']) {
+                if (tractorY > 5) { tractorY -= speed; moved = true; }
+            }
+            if (keysPressed['ArrowDown']) {
+                if (tractorY < (500 - tractorHeight - 5)) { tractorY += speed; moved = true; }
+            }
+            if (keysPressed['ArrowLeft']) {
+                if (tractorX > 5) { tractorX -= speed; moved = true; }
+            }
+            if (keysPressed['ArrowRight']) {
+                if (tractorX < (800 - tractorWidth - 5)) { tractorX += speed; moved = true; }
+            }
+
+            if (moved) {
+                updateTractorPosition();
+            }
+        }
+
+        function spawnItem() {
+            if (isGameOver) return;
+
+            const itemContainer = document.createElement('div');
+            itemContainer.classList.add('item');
+            
+            const isCrop = Math.random() > 0.40; 
+            
+            if (isCrop) {
+                itemContainer.dataset.type = 'crop';
+                // Renderização estrutural do ramo de trigo
+                itemContainer.innerHTML = `
+                    <div class="crop-model">
+                        <div class="wheat-stem">
+                            <div class="wheat-head">
+                                <div class="wheat-tip"></div>
+                                <div class="wheat-row"><div class="grain"></div><div class="grain"></div></div>
+                                <div class="wheat-row"><div class="grain"></div><div class="grain"></div></div>
+                                <div class="wheat-row"><div class="grain"></div><div class="grain"></div></div>
+                                <div class="wheat-row"><div class="grain"></div><div class="grain"></div></div>
+                            </div>
+                        </div>
+                    </div>`;
+            } else {
+                itemContainer.dataset.type = 'tree';
+                itemContainer.innerHTML = `
+                    <div class="tree-model">
+                        <div class="tree-leaves"></div>
+                        <div class="tree-trunk"></div>
+                    </div>`;
+            }
+
+            const itemWidth = isCrop ? 35 : 45;
+            const itemHeight = isCrop ? 45 : 55;
+
+            const maxX = 800 - itemWidth - 20;
+            const maxY = 500 - itemHeight - 20;
+
+            const x = Math.floor(Math.random() * maxX) + 10;
+            const y = Math.floor(Math.random() * maxY) + 10;
+            
+            itemContainer.style.left = `${x}px`;
+            itemContainer.style.top = `${y}px`;
+
+            board.appendChild(itemContainer);
+
+            setTimeout(() => {
+                if (itemContainer.parentNode === board) {
+                    board.removeChild(itemContainer);
+                }
+            }, 6000);
+        }
+
+        function checkCollisions() {
+            const items = document.querySelectorAll('.item');
+            const tractorRect = tractor.getBoundingClientRect();
+            
+            items.forEach(item => {
+                const itemRect = item.getBoundingClientRect();
+
+                if (!(tractorRect.right < itemRect.left || 
+                      tractorRect.left > itemRect.right || 
+                      tractorRect.bottom < itemRect.top || 
+                      tractorRect.top > itemRect.bottom)) {
+                    
+                    if (item.dataset.type === 'crop') {
+                        score += 150;
+                        scoreEl.innerText = score;
+                    } else if (item.dataset.type === 'tree') {
+                        ecoHealth -= 25;
+                        if (ecoHealth < 0) ecoHealth = 0;
+                        ecoHealthEl.innerText = ecoHealth;
+                        
+                        if (ecoHealth <= 0) {
+                            endGame(false);
+                        }
+                    }
+                    
+                    if (item.parentNode === board) {
+                        board.removeChild(item);
+                    }
+                    updatePerformanceMetrics();
+                }
+            });
+        }
+
+        function updatePerformanceMetrics() {
+            const scoreProgress = Math.min((score / 1500) * 100, 100);
+            performance = Math.round((scoreProgress + ecoHealth) / 2);
+            
+            performancePctEl.innerText = `${performance}%`;
+            performanceBar.style.width = `${performance}%`;
+
+            if (performance > 70) performanceBar.style.backgroundColor = '#4caf50';
+            else if (performance > 40) performanceBar.style.backgroundColor = '#ff9800';
+            else performanceBar.style.backgroundColor = '#f44336';
+        }
+
+        function gameLoop() {
+            if (isGameOver) return;
+            
+            handleMovement();
+            checkCollisions();
+
+            if (score >= 1500) {
+                endGame(true); 
+            } else {
+                requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function endGame(isVictory) {
+            isGameOver = true;
+            clearInterval(itemInterval);
+            
+            gameOverScreen.className = ''; 
+            if (isVictory) {
+                gameOverScreen.classList.add('victory');
+                document.getElementById('game-title').innerText = "🏆 Vitória Sustentável!";
+                finalMessage.innerHTML = `<strong>Parabéns, Diretor de Operações Agrícolas!</strong><br>Sua colheita atingiu a capacidade máxima de 1500 kg e sua eficiência geral fechou em <strong>${performance}%</strong>.<br><br>Você provou que tecnologia rural e conservação andam de mãos dadas!`;
+            } else {
+                gameOverScreen.classList.add('defeat');
+                document.getElementById('game-title').innerText = "⚠️ Alerta de Impacto!";
+                finalMessage.innerHTML = `<strong>A fazenda foi multada por danos ecológicos!</strong><br>A saúde das áreas nativas zerou. Sem as árvores, o solo se desgasta e os recursos secam. O Agro forte necessita de sustentabilidade para durar!`;
+            }
+        }
+
+        function restartGame() {
+            document.querySelectorAll('.item').forEach(item => item.remove());
+            for (let key in keysPressed) keysPressed[key] = false;
+
+            score = 0;
+            ecoHealth = 100;
+            performance = 100;
+            tractorX = 370;
+            tractorY = 230;
+            isGameOver = false;
+            
+            scoreEl.innerText = score;
+            ecoHealthEl.innerText = ecoHealth;
+            updateTractorPosition();
+            updatePerformanceMetrics();
+            gameOverScreen.classList.add('hidden');
+            
+            clearInterval(itemInterval);
+            itemInterval = setInterval(spawnItem, 1000);
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        itemInterval = setInterval(spawnItem, 1000);
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
+
+```
